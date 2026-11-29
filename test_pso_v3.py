@@ -44,3 +44,10 @@ def test_get_pbest():
     """Issue 3: get_pbest raised AttributeError."""
     p = Particle(2, -10, 10)
     assert np.array_equal(p.get_pbest(), p.pbest)
+
+
+def test_zero_best_stops_early():
+    """Issue 4: a best value of zero caused ZeroDivisionError."""
+    x, value, history = run_pso("sphere", 2, 20, 0, 10, 100)
+    assert value == 0.0
+    assert len(history) < 100

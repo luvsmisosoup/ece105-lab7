@@ -21,12 +21,18 @@ test_get_pbest. Before the fix, pytest reported 1 failed, 5 passed. After the fi
 ## Issue 4: the sphere crashes on [0, 10]
 
 - Reproduce (the command, and the last line it printed):
+python pso_v3.py sphere 2 20 0 10 100 — ZeroDivisionError: division by zero
 - Where (the lowest frame: file, line, and the code on that line):
+pso_v3.py, line 126, in pso_solve: if (old - history[-1]) / old < tol:
 - Hypothesis (one sentence): why is the number you divide by exactly 0?
-- Confirm (an experiment of 1 to 3 lines, and what it printed):
+A particle can move below the lower bound and np.clip can place it exactly at [0, 0]; for the sphere function, [0, 0] has a fitness of exactly 0.0, so the old best value can eventually be exactly zero.
+- Confirm (an experiment of 1 to 3 lines, and what it printed): I ran pso_solve("sphere", swarm, 100, patience=1000) to disable the normal early stop. The last 25 values in history were all 0.0, and print(swarm[gidx].get_pbest()) printed [0. 0.].
 - What should the early stop do when the best value is exactly 0, and stays 0?
+It should stop early because the best value is no longer improving and the sphere function has already reached its exact minimum.
 - Fix (the line before, and after):
+Changed if (old - history[-1]) / old < tol: to if old == 0 or (old - history[-1]) / old < tol:
 - Test (its name; it failed before the fix, and passes after):
+test_zero_best_stops_early. Before the fix, pytest reported 1 failed, 6 passed with a ZeroDivisionError. After the fix, pytest reported 7 passed.
 
 ## Issue 5: Rastrigin's answer is wrong
 
