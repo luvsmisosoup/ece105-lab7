@@ -37,15 +37,23 @@ test_zero_best_stops_early. Before the fix, pytest reported 1 failed, 6 passed w
 ## Issue 5: Rastrigin's answer is wrong
 
 - Reproduce (the command, and what it printed):
+python pso_v3.py rastrigin 2 20 -5.12 5.12 100 — rastrigin: best x = [0. 1.6587], f(x) = 10, iterations run: 45
 - Expected (what, and why):
+The minimum should be 0 at the origin [0, 0], as stated in the Rastrigin function's docstring.
 - Hypothesis (one sentence): is the swarm stuck, or is something else wrong?
-- Confirm (an experiment of 1 to 3 lines, and what it printed):
+The swarm was not necessarily stuck; the implementation of rastrigin() itself could be calculating the objective incorrectly by ignoring one of the dimensions.
+- Confirm (an experiment of 1 to 3 lines, and what it printed): I called rastrigin() directly. rastrigin(np.array([0.0, 0.0])) printed 10.0, and the values at [1.0, 0.0] and [-1.0, 0.0] were both 11.0. Since the function returned the wrong value at the known minimum without using PSO, the problem was in rastrigin(), not a stuck swarm.
 - Fix (the line before, and after):
+Changed range(n - 1) to range(n) in the return line of rastrigin() so that every dimension is included.
 - Test (its name; it failed before the fix, and passes after):
+test_rastrigin_known_values_and_symmetry. Before the fix, pytest reported 1 failed, 7 passed because the origin returned 10.0 instead of 0.0. After the fix, pytest reported 8 passed.
 
 ## Three questions
 
 1. Issue 3's bug was in `pso_v3.py` from the start, yet every run and all five of Wednesday's tests
    passed. Why?
+   The previous runs and tests never called get_pbest(), so the incorrect self.gbest line was never executed. report.py exposed the bug because it called get_pbest().
 2. Issue 4: how can the best value be exactly 0.0? Why does the same run on [-10, 10] never crash?
+On [0, 10], a particle that moves below the lower bound can be clipped exactly to 0. A particle can therefore reach [0, 0], where the sphere function has an exact value of 0.0. On [-10, 10], zero is not a clipping boundary, so clipping an out-of-bounds particle does not place it directly at the origin.
 3. Issue 5: the user guessed a local minimum. What showed that the swarm was not stuck?
+Calling rastrigin() directly at [0, 0] returned 10.0 even though the known value there is 0. This test did not use the swarm at all, so it showed that the incorrect result came from the Rastrigin function itself rather than the swarm being stuck in a local minimum.
