@@ -1,7 +1,7 @@
 """Tests for pso_v3.py. Run from this folder: pytest"""
 import numpy as np
 
-from pso_v3 import Particle, pso_get_best, run_pso
+from pso_v3 import Particle, pso_get_best, rastrigin, run_pso
 
 
 def test_booth_finds_minimum():
@@ -51,3 +51,9 @@ def test_zero_best_stops_early():
     x, value, history = run_pso("sphere", 2, 20, 0, 10, 100)
     assert value == 0.0
     assert len(history) < 100
+
+
+def test_rastrigin_known_values_and_symmetry():
+    """Issue 5: Rastrigin ignored the last dimension."""
+    assert rastrigin(np.array([0.0, 0.0])) == 0.0
+    assert rastrigin(np.array([1.0, 0.0])) == rastrigin(np.array([-1.0, 0.0]))

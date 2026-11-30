@@ -38,9 +38,13 @@ Right. I disabled the normal early stop by using patience=1000. The last 25 valu
 ## Issue 5: Rastrigin's answer is wrong
 
 ### My prompt
+I ran python pso_v3.py rastrigin 2 20 -5.12 5.12 100. It returned best x = [0. 1.6587], f(x) = 10, but Rastrigin's documented minimum is 0 at [0, 0]. The user thinks the swarm is stuck in a local minimum. Could the problem instead be in the Rastrigin function itself? Give me one or two hypotheses I can test. Don't change any code yet.
 
 ### Its answer (word for word)
+Yes. One hypothesis is that the swarm is working but the implementation of rastrigin() calculates the objective incorrectly. In particular, a mistake in the constant term, summation, or cosine term could make rastrigin([0, 0]) return something other than its expected value of 0. A second hypothesis is that the implementation handles the dimensions incorrectly, causing an incorrect offset. Test the function directly at [0, 0] and at another simple point with a known or easily calculated value before changing the optimizer or increasing the number of particles.
 
 ### Right, partly right, or wrong? How do you know?
 
 (Did it agree that the swarm was stuck in a local minimum? What did your experiment show?)
+
+Right. I called rastrigin() directly instead of using the swarm. At [0, 0], it returned 10.0 even though the known minimum is 0. This showed that the swarm was not the cause of the incorrect value. The function used range(n - 1), which skipped the last dimension. After changing it to range(n), all 8 tests passed and the original command returned best x = [0. -0.] with f(x) = 2.98e-11.
